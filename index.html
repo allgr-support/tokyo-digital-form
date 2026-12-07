@@ -77,14 +77,35 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 .timerow{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .timerow:last-child{border-bottom:0}
 .small{font-size:12px}
+.doc{font-size:14px;line-height:1.8;background:#fff}
+.doc.scroll{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.doc h1{font-size:17px;text-align:center;margin:0 0 14px;letter-spacing:.05em}
+.doc h2{font-size:15px;margin:16px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.doc ul{margin:0;padding-left:1.2em}.doc li{margin:3px 0}
+.doc li.n{list-style:none;margin-left:-1.2em;padding-left:1.2em;color:var(--sub);font-size:13px}
+.doc li.s{list-style:none;margin-left:.2em}
+.doc .sel{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin-top:14px}
+.doc .closing{margin:18px 0 10px;font-weight:700}
+.doc table.who{border-collapse:collapse;width:100%;margin-top:6px}
+.doc table.who th{width:7.5em;text-align:left;font-weight:400;color:var(--sub);vertical-align:top;padding:4px 6px 4px 0;white-space:nowrap}
+.doc table.who td{padding:4px 0;border-bottom:1px solid var(--line)}
+.doc .sigimg{height:64px;display:block}
+.doc.pdf{width:700px;padding:40px 46px;font-family:'Yu Mincho','MS Mincho','Hiragino Mincho ProN',serif;color:#000}
+.doc.pdf h1{font-family:'Yu Gothic','MS Gothic','Hiragino Sans',sans-serif;font-size:19px}
+.doc.pdf h2{font-family:'Yu Gothic','MS Gothic','Hiragino Sans',sans-serif}
+.sigwrap{position:relative;border:1.5px dashed var(--accent);border-radius:10px;background:#fff;height:180px;margin:4px 0 8px}
+.sigwrap canvas{width:100%;height:100%;display:block;touch-action:none;border-radius:10px}
+.sighint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b8c4d2;font-size:15px;pointer-events:none}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body>
 <header>
   <div class="pre">東京都 中小企業デジタル導入促進補助事業 対応</div>
   <h1>業務のお困りごと診断</h1>
 </header>
-<div class="steps" id="steps"><div></div><div></div><div></div><div></div><div></div></div>
+<div class="steps" id="steps"><div></div><div></div><div></div><div></div></div>
 <div class="steplabel" id="steplabel"></div>
 
 <main>
@@ -122,31 +143,27 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
     <div id="subsidyNote"></div>
   </div>
   <div id="selWarn"></div>
-  <button class="btn block" id="toApply">この内容で申し込む（基本情報の入力へ）</button>
+  <button class="btn block" id="toApply">この内容で申し込む（申込書へ）</button>
   <button class="btn ghost block" id="toConsult">まずは相談したい（診断結果を送る）</button>
   <button class="btn ghost block" id="backIssues">お困りごとを選び直す</button>
 </section>
 
-<!-- 4. お申込み -->
+<!-- 4. 申込書 -->
+<section class="screen" id="sDoc">
+  <h2>申込書のご確認</h2>
+  <p class="lead">下の申込書をお読みいただき、内容に同意のうえお進みください。署名は最後の画面で行います。</p>
+  <div class="doc scroll card" id="docBody"></div>
+  <div class="card"><label class="chk"><input type="checkbox" id="agree"><span>記載の内容をすべて了承したうえで、コンサルティングを申し込みます</span></label></div>
+  <button class="btn block" id="toInfo" disabled>同意して情報の入力へ進む</button>
+  <button class="btn ghost block" id="backRecs">おすすめに戻る</button>
+</section>
+
+<!-- 5. 情報入力 -->
 <section class="screen" id="s4">
-  <h2>お申込み・基本情報</h2>
+  <h2>基本情報の入力</h2>
   <p class="lead">補助金の申請画面に入力する情報です。分からないところは空欄で大丈夫です（打合せでお聞きします）。</p>
 
-  <div class="card">
-    <h3 style="margin:0 0 8px;font-size:16px">お申込みにあたって</h3>
-    <div class="agree">
-      <ol>
-        <li>本お申込みは、選んだシステムの導入と、東京都中小企業振興公社「中小企業デジタル導入促進補助事業」の申請準備のサポートのお申込みです。</li>
-        <li>補助金の採択（交付決定）は公社の審査で決まります。採択をお約束するものではありません。</li>
-        <li>システムのご契約・お支払いは<b>交付決定の後</b>に行います（交付決定より前の契約は補助の対象外です）。ご利用開始は交付決定日の翌月1日（最短）を予定しています。</li>
-        <li>補助金の申請画面への入力・送信は、御社の役員または従業員の方に行っていただきます。当社は記載内容の整理と書類の準備をお手伝いします。</li>
-        <li>ご入力いただいた情報は、補助金の申請サポートとシステム導入のためにのみ使用します。</li>
-      </ol>
-    </div>
-    <label class="chk"><input type="checkbox" id="agree"><span>上記に同意して申し込みます</span></label>
-  </div>
-
-  <div id="applyForm" class="hide">
+  <div id="applyForm">
   <div class="card">
     <h3 style="margin:0;font-size:16px">会社の情報</h3>
     <label class="f">法人／個人<span class="req">必須</span></label>
@@ -240,11 +257,30 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
   </div>
 
   <div id="errbox"></div>
-  <button class="btn block" id="toDone">入力内容を確認する</button>
+  <button class="btn block" id="toDone">入力内容を確認して署名へ進む</button>
   </div>
 </section>
 
-<!-- 5. 送信 -->
+<!-- 6. 電子署名 -->
+<section class="screen" id="sSign">
+  <h2>電子署名</h2>
+  <p class="lead">申込者の情報をご確認のうえ、枠の中に指（パソコンはマウス）で署名してください。署名すると申込書（PDF）が作られ、そのまま当社に届きます。</p>
+  <div class="card">
+    <div class="doc" id="signInfo"></div>
+    <label class="f">署名する方のお名前<span class="req">必須</span></label>
+    <input type="text" id="signer" placeholder="山田 太郎">
+    <label class="f">署名<span class="req">必須</span></label>
+    <div class="sigwrap"><canvas id="sig"></canvas><div class="sighint" id="sighint">ここに署名してください</div></div>
+    <button class="btn ghost" id="sigClear" type="button" style="padding:8px 16px;font-size:14px">書き直す</button>
+  </div>
+  <details class="card"><summary class="note" style="cursor:pointer">申込書の全文をもう一度見る</summary><div class="doc" id="docBody2" style="margin-top:8px"></div></details>
+  <div id="signErr"></div>
+  <button class="btn block" id="signSend">署名して申し込む（送信）</button>
+  <p class="note small" id="signMsg"></p>
+  <button class="btn ghost block" id="backInfo">入力に戻る</button>
+</section>
+
+<!-- 7. 送信（相談・送信できなかったとき） -->
 <section class="screen" id="s5">
   <h2 id="s5title">内容を送信してください</h2>
   <div id="consultForm" class="card hide">
@@ -280,6 +316,7 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 <section class="screen" id="s6">
   <h2 id="s6title">受け付けました</h2>
   <div class="okbox" id="s6ok"></div>
+  <button class="btn ghost block hide" id="saveCopy">申込書（控え）をこの端末に保存</button>
   <div id="uploadArea" class="hide">
     <div class="card">
       <h3 style="margin:0 0 4px;font-size:16px">書類のご提出</h3>
@@ -290,6 +327,7 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 </section>
 </main>
 
+<div id="pdfArea" style="position:fixed;left:-10000px;top:0"></div>
 <div class="bar hide" id="bar">
   <div class="in">
     <div class="meter"><span id="meterText"></span><div class="dots" id="dots"></div></div>
@@ -374,15 +412,78 @@ const REQS = [
 ];
 const GOALS = ["営業・新規開拓に力を入れる","新しい商品・サービスをつくる","残業を減らす・休みを取りやすくする","賃上げ・採用に回す","ミスを減らし品質を上げる"];
 
-// ===== 状態 =====
-const st = {industry:null, emp:null, picked:new Set(), chosen:new Set(), entity:"法人", gbiz:null, goals:new Set(), agreedAt:null, mode:null};
-const $ = id => document.getElementById(id);
-const LABELS = ["業種","お困りごと","おすすめ","お申込み","送信","完了"];
+// ===== 申込書の本文（2026-12-07 渡邉から受領。※で始まる行は注記、▸は小項目） =====
+const APP_DOC = {
+  title: '公的資金（補助金・助成金）コンサルティング申込書',
+  secs: [
+    ['1．コンサルティング業務受付について', [
+      '当社は、御社（以降、「申込者」という）のご依頼により、補助金・助成金（以下「公的資金」という）のコンサルティングを行います。申込者にて申請可能と考えられる公的補助金に対する調査を行いますが、調査結果につきましては、当社または当社提携のコンサルティング会社（以下、「委託会社」という）より、電話、mail等でご報告を行います。',
+      '※調査を行う公的資金については、末尾にて選択致します。特に選択が無い場合は、公的資金全体より調査を行います。',
+      '公的資金の調査を行うにあたり、申込者は企業情報やアンケート情報を当社へ開示頂くと共に、当社は委託会社に対し、開示情報を共有させて頂きます。また、開示情報につきましては本申込に関するご提案以外に使用することはございません。',
+      '申請者が調査結果を取得されることや、公的資金のご提案を受けられる事において、費用は発生しません。'
+    ]],
+    ['2．公的資金の申請及び申請サポートについて', [
+      '公的資金の選定後、委託会社のサポートのもと、申請作業に進みます。この際、詳細な企業情報のヒアリングや、公的機関より申請に必要な書面の取得を行って頂くことがございます。',
+      '※公的資金によって異なりますので、作業スタートまでにご案内致します）',
+      '申請作業は、主に申込者によって作業を行って頂きます（ＰＣでの作業や、商工会等との連携作業等、作業内容は公的資金の種類によって異なります）。公的資金概要は非常に複雑ですので、お客様でも円滑に作業が勧められる様、委託会社によりしっかりとサポートを致しますが、申込者による作業が前提となりますので、ご協力宜しくお願いします。',
+      '公的資金の種類によって締切時期や募集回数が異なります。申請準備が整っておらず、ご要望の時期に申請を進めることが出来ない場合がございます。締切りまでに余裕をもったご対応を宜しくお願い致します。',
+      '申請結果が不採択となった場合でも、次回申請が行える公的資金については、再申請が可能です。申込者へ再申請意思の確認後、再申請を行わせていただきます。',
+      '※申請結果に不服があった場合でも、当社や委託会社での責任は負いかねます。詳しくは担当までご確認をお願い致します。'
+    ]],
+    ['3．公的資金申請・採択後における注意点について', [
+      '公的資金の種別によっては、申請サポートに着手金が発生するもの、また、申請完了後のキャンセルに対してキャンセル費用が発生するものがございます。詳しくは当社、提携企業へご確認下さい。',
+      '物品・システム等の購入を伴う申請において、発注・お支払い完了後のキャンセルは承っておりません。',
+      '公的資金には、事業実施期限が設定されています。申請された事業の実施、購入先への支払、事務局への報告、それらを完了する必要があり、期限を超過すると、公的資金が交付されません。',
+      '公的資金の種別によっては金融機関の融資等を受けられるものもございます。',
+      '事業実態を伴わない公的資金の交付や、当社および委託会社との間での公的資金の還流、及び、キックバック等は、発覚した場合、公的資金の返還や、以降の公的資金の申請受付拒否、HPでの社名公開等、厳重に処罰されます。以下の行為を行わないよう、十分にご注意ください。',
+      '▸申込者が、公的資金に関連する取引において、当社含めた取引先からのキャッシュバックなど、実質的な還元を受け取る行為。',
+      '▸一つの購入物に対して、複数の公的資金の交付を受ける行為。',
+      '▸購入物の未使用、譲渡、解約、事業の未実施等、目的達成に適さない行為。',
+      '▸賃上げ等、公的資金交付の前提となっている要件への未対応。',
+      '▸公的資金事務局への虚偽報告。',
+      '▸その他、各公的資金が規程、要綱等で定める禁止行為。',
+      '公的資金事務局や国の機関が、申請者に対して現地訪問や書面開示等の調査を行うことがあります。正当な理由なくこれに応じない場合、補助金返還の指示が出る場合があります。特別な事情が無い場合は調査に応じて頂くようお願いいたします。'
+    ]]
+  ],
+  closing: '当社（私）は、記載の内容をすべて了承したうえでコンサルティング申込を提出します。'
+};
+const TARGET_FUND = '東京都 中小企業デジタル導入促進補助事業（公益財団法人 東京都中小企業振興公社）';
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function jpDate(d){ return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
+// 申込書のHTML（画面・PDF共通）。who＝申込者欄に入れる値（null なら申込者欄なし）
+function docHtml(who){
+  const items = arr => '<ul>' + arr.map(s => s.startsWith('※') ? `<li class="n">${esc(s)}</li>` : s.startsWith('▸') ? `<li class="s">${esc(s)}</li>` : `<li>${esc(s)}</li>`).join('') + '</ul>';
+  const chosen = ranking().filter(k=>st.chosen.has(k)).map(k=>SYS[k].name);
+  let h = `<h1>${esc(APP_DOC.title)}</h1>` + APP_DOC.secs.map(s=>`<h2>${esc(s[0])}</h2>${items(s[1])}`).join('');
+  h += `<div class="sel"><b>調査・申請を希望する公的資金</b><br>☑ ${esc(TARGET_FUND)}` +
+       (chosen.length ? `<br><span style="font-size:13px">導入を検討するシステム：${esc(chosen.join('、'))}</span>` : '') + `</div>`;
+  h += `<p class="closing">${esc(APP_DOC.closing)}</p>`;
+  if (who) h += `<table class="who">
+    <tr><th>申込日</th><td>${esc(who.date)}</td></tr>
+    <tr><th>申込者</th><td>${esc(who.company)}</td></tr>
+    <tr><th>所在地</th><td>${esc(who.addr)}</td></tr>
+    <tr><th>代表者</th><td>${esc(who.rep)}</td></tr>
+    <tr><th>署名</th><td>${who.sig ? `<img class="sigimg" src="${who.sig}" alt="署名">` : '<span style="color:#b8c4d2">（次の枠に署名）</span>'}${who.signer ? `<div style="font-size:13px">署名者：${esc(who.signer)}</div>` : ''}</td></tr>
+    ${who.agreedAt ? `<tr><th>同意日時</th><td>${esc(who.agreedAt)}</td></tr>` : ''}
+  </table>`;
+  return h;
+}
+function whoNow(sig){
+  return { date: jpDate(new Date()), company: v('name'), addr: (v('zip')?'〒'+v('zip').replace(/\D/g,'').replace(/^(\d{3})(\d{4})$/,'$1-$2')+'　':'') + v('addr'),
+    rep: [v('reptitle'), v('rep')].filter(Boolean).join('　'), sig: sig||'', signer: v('signer'), agreedAt: st.agreedAt ? fmtDate(st.agreedAt) : '' };
+}
 
+// ===== 状態 =====
+const st = {industry:null, emp:null, picked:new Set(), chosen:new Set(), entity:"法人", gbiz:null, goals:new Set(), agreedAt:null, signedAt:null, signer:'', mode:null};
+const $ = id => document.getElementById(id);
+// 画面の番号：1業種 2お困りごと 3おすすめ 4申込書 5情報入力 6電子署名 7送信（相談・送信できなかったとき） 8完了
+// 上の段階：アンケート → 申込書 → 情報入力 → 電子サイン（2026-12-07 渡邉）
+const STAGE = [0,1,1,1,2,3,4,4,5], STAGE_LABEL = ['','アンケート','申込書','情報入力','電子サイン'], SUBLABEL = ['','業種','お困りごと','おすすめ'];
 function show(n){
   document.querySelectorAll('.screen').forEach((s,i)=>s.classList.toggle('on',i===n-1));
-  document.querySelectorAll('#steps div').forEach((d,i)=>d.classList.toggle('on',i<Math.min(n,5)));
-  $('steplabel').textContent = n<=5 ? `STEP ${n}／5　${LABELS[n-1]}` : '完了';
+  const s = STAGE[n], consult = st.mode==='consult' && n===7;
+  document.querySelectorAll('#steps div').forEach((d,i)=>d.classList.toggle('on', consult ? i<1 : i<Math.min(s,4)));
+  $('steplabel').textContent = consult ? '診断結果の送信' : s<=4 ? `STEP ${s}／4　${STAGE_LABEL[s]}${SUBLABEL[n]?'（'+SUBLABEL[n]+'）':''}` : '完了';
   $('bar').classList.toggle('hide', n!==2);
   window.scrollTo(0,0);
 }
@@ -511,8 +612,11 @@ function renderRecs(){
   $('toApply').disabled = c < MIN_SYSTEMS;
 }
 $('backIssues').onclick = ()=>{ renderIssues(); show(2); };
-$('toApply').onclick = ()=>{ st.mode='apply'; renderApply(); show(4); };
-$('toConsult').onclick = ()=>{ st.mode='consult'; buildOutput(); show(5); };
+$('toApply').onclick = ()=>{ st.mode='apply'; $('docBody').innerHTML = docHtml(null); show(4); };
+$('toConsult').onclick = ()=>{ st.mode='consult'; buildOutput(); show(7); };
+$('backRecs').onclick = ()=> show(3);
+$('agree').onchange = e=>{ $('toInfo').disabled = !e.target.checked; };
+$('toInfo').onclick = ()=>{ if (!$('agree').checked) return; st.agreedAt = new Date(); renderApply(); show(5); };
 
 // ===== STEP4 =====
 function renderApply(){
@@ -527,10 +631,6 @@ function renderApply(){
 // 作業時間はマイナスにしない（▼ボタンは min="0" で止まる。手で「-」を打っても0に戻す）
 $('times').addEventListener('keydown', e=>{ if (['-','+','e','E'].includes(e.key)) e.preventDefault(); });
 $('times').addEventListener('input', e=>{ const x = e.target; if (x.value!=='' && Number(x.value) < 0) x.value = '0'; });
-$('agree').onchange = e=>{
-  $('applyForm').classList.toggle('hide', !e.target.checked);
-  if (e.target.checked && !st.agreedAt) st.agreedAt = new Date();
-};
 $('siteSame').onchange = e=> $('siteWrap').classList.toggle('hide', e.target.checked);
 $('pSame').onchange = e=> $('pWrap').classList.toggle('hide', e.target.checked);
 
@@ -551,8 +651,93 @@ $('toDone').onclick = ()=>{
     return;
   }
   $('errbox').innerHTML = '';
-  buildOutput(); show(5);
+  buildOutput(); openSign();
 };
+
+// ===== 電子署名 =====
+let sigInk = false, signedPdfBlob = null;
+function sigCanvas(){
+  const c = $('sig'), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width*dpr) || c.height !== Math.round(r.height*dpr)){
+    c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr); sigInk = false; $('sighint').style.display = '';
+  }
+  const x = c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.lineWidth = 2.6; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#111';
+  return x;
+}
+function openSign(){
+  if (!v('signer')) $('signer').value = v('rep');
+  $('signInfo').innerHTML = docHtml(whoNow('')).replace(/^[\s\S]*(<table class="who">)/, '$1');
+  $('docBody2').innerHTML = docHtml(null);
+  $('signErr').innerHTML = ''; $('signMsg').textContent = ''; $('signSend').disabled = false;
+  show(6); requestAnimationFrame(()=>sigCanvas());
+}
+(function(){
+  const c = $('sig'); let down = false, last = null, ctx = null;
+  const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e=>{ e.preventDefault(); ctx = sigCanvas(); down = true; last = pos(e); c.setPointerCapture(e.pointerId);
+    ctx.beginPath(); ctx.arc(last[0], last[1], 1.2, 0, Math.PI*2); ctx.fillStyle = '#111'; ctx.fill(); });
+  c.addEventListener('pointermove', e=>{ if (!down) return; e.preventDefault(); const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p;
+    if (!sigInk){ sigInk = true; $('sighint').style.display = 'none'; } });
+  const up = ()=>{ down = false; };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('pointerleave', up);
+})();
+$('sigClear').onclick = ()=>{ const c = $('sig'); c.getContext('2d').clearRect(0,0,c.width,c.height); sigInk = false; $('sighint').style.display = ''; };
+$('backInfo').onclick = ()=> show(5);
+
+// 署名した申込書をPDFにする（html2canvas＋jsPDF。行の途中でページが切れないよう、段落の切れ目で改ページ）
+async function makeSignedPdf(sigUrl){
+  if (!window.html2canvas || !window.jspdf) throw new Error('PDFの部品を読み込めませんでした');
+  const area = $('pdfArea');
+  area.innerHTML = `<div class="doc pdf" style="position:relative;background:#fff">${docHtml(Object.assign(whoNow(sigUrl), {date: jpDate(st.signedAt)}))}</div>`;
+  const el = area.firstChild, SCALE = 2;
+  const cuts = [...el.querySelectorAll('h1,h2,li,p,.sel,tr')].map(e=>(e.offsetTop + e.offsetHeight) * SCALE);
+  const canvas = await html2canvas(el, {scale: SCALE, backgroundColor: '#ffffff'});
+  const { jsPDF } = window.jspdf, pdf = new jsPDF('p', 'mm', 'a4');
+  const M = 8, IW = 210 - M*2, pxPerMm = canvas.width / IW, pageH = Math.floor((297 - M*2) * pxPerMm);
+  let y = 0, first = true;
+  while (y < canvas.height - 2){
+    let end = Math.min(y + pageH, canvas.height);
+    if (end < canvas.height){ const ok = cuts.filter(c => c > y + pageH*0.5 && c <= y + pageH); if (ok.length) end = Math.max(...ok) + 6; }
+    const part = document.createElement('canvas'); part.width = canvas.width; part.height = end - y;
+    part.getContext('2d').drawImage(canvas, 0, y, canvas.width, end - y, 0, 0, canvas.width, end - y);
+    if (!first) pdf.addPage(); first = false;
+    pdf.addImage(part.toDataURL('image/jpeg', 0.88), 'JPEG', M, M, IW, (end - y) / pxPerMm);
+    y = end;
+  }
+  area.innerHTML = '';
+  return pdf;
+}
+function pdfName(){ return `申込書_${v('name').replace(/[\\/:*?"<>|]/g,'')}.pdf`; }
+function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('signSend').onclick = async ()=>{
+  const errs = [];
+  $('signer').classList.remove('err');
+  if (!v('signer')){ errs.push('署名する方のお名前'); $('signer').classList.add('err'); }
+  if (!sigInk) errs.push('署名');
+  if (errs.length){ $('signErr').innerHTML = `<div class="warnbox">次の項目を入力してください：${errs.join('、')}</div>`; return; }
+  $('signErr').innerHTML = '';
+  $('signSend').disabled = true; $('signMsg').textContent = '申込書（PDF）を作成しています…';
+  st.signedAt = new Date(); st.signer = v('signer');
+  const sigUrl = $('sig').toDataURL('image/png');
+  let pdfB64 = '';
+  try { const pdf = await makeSignedPdf(sigUrl); signedPdfBlob = pdf.output('blob'); pdfB64 = String(pdf.output('datauristring')).split(',')[1]; }
+  catch(e){ signedPdfBlob = null; }   // PDFが作れなくても、署名の画像は送る
+  buildOutput();
+  if (!GAS_URL){ show(7); return; }
+  $('signMsg').textContent = '送信しています…';
+  try {
+    const j = await post({action:'submit', mode:st.mode, fields:FIELDS, text:$('out').textContent, formUrl:location.origin+location.pathname,
+      signedPdf: pdfB64, signPng: sigUrl.split(',')[1]});
+    openDone(j.id, j.key, true);
+  } catch(e){
+    $('signSend').disabled = false; $('signMsg').textContent = '';
+    show(7); $('sendMsg').textContent = '送信できませんでした。お手数ですが、下の方法でお送りください（申込書のPDFは「申込書（控え）を保存」で保存してLINEに添付してください）。';
+    $('copyWrap').classList.remove('hide'); $('sendWrap').classList.add('hide');
+    if (signedPdfBlob) $('saveCopy').classList.remove('hide');
+  }
+};
+$('saveCopy').onclick = ()=>{ if (signedPdfBlob) saveBlob(signedPdfBlob, pdfName()); };
 
 // ===== STEP5：出力 =====
 const v = id => ($(id).value||'').trim();
@@ -595,8 +780,10 @@ function buildOutput(){
   }
 
   L.push('');
-  L.push('【申込同意】');
-  L.push(`　上記の申込条件に同意して申し込みます。同意日時：${fmtDate(st.agreedAt||new Date())}`);
+  L.push('【申込書】');
+  L.push(`　「${APP_DOC.title}」の内容をすべて了承して申し込みます。同意日時：${fmtDate(st.agreedAt||new Date())}`);
+  L.push(`　調査・申請を希望する公的資金：${TARGET_FUND}`);
+  L.push(`　電子署名：${st.signedAt ? '済（署名者 ' + st.signer + '／署名日時 ' + fmtDate(st.signedAt) + '）' : '未'}`);
   L.push('');
   L.push('【会社の情報】');
   L.push(`　法人／個人：${st.entity}`);
@@ -640,7 +827,7 @@ function buildOutput(){
   L.push(`　空いた時間で取り組みたいこと：${[...st.goals].join('、')||'（未選択）'}`);
   const times = []; document.querySelectorAll('#times input').forEach(x=>{ if(x.value) times.push(`${x.dataset.id}:${x.value}h`); });
   Object.assign(FIELDS, {
-    '申込同意日時': fmtDate(st.agreedAt||new Date()), '法人個人': st.entity, '会社名': v('name'), 'フリガナ': v('kana'),
+    '申込同意日時': fmtDate(st.agreedAt||new Date()), '署名者': st.signer, '署名日時': st.signedAt ? fmtDate(st.signedAt) : '', '法人個人': st.entity, '会社名': v('name'), 'フリガナ': v('kana'),
     '法人番号': st.entity==='法人' ? v('corpno').replace(/\D/g,'') : '', '郵便番号': v('zip').replace(/\D/g,''),
     '本店住所': v('addr'), '事業実施場所': $('siteSame').checked ? '本店と同じ' : v('site'), '電話番号': v('tel'),
     '設立': v('founded'), '資本金（万円）': v('capital'), '従業員数': v('emp'), '助成率の見込み': small ? '2/3' : '1/2',
@@ -671,7 +858,7 @@ $('copyBtn').onclick = async ()=>{
   try { await navigator.clipboard.writeText($('out').textContent); $('copyMsg').textContent = 'コピーしました。LINEに貼り付けて送信してください。'; }
   catch(e){ $('copyMsg').textContent = 'コピーできませんでした。「送信する内容を確認する」を開き、枠の文字を長押しして全選択・コピーしてください。'; }
 };
-$('backEdit').onclick = ()=> show(st.mode==='apply'?4:3);
+$('backEdit').onclick = ()=> show(st.mode==='apply'?6:3);
 
 async function post(payload){
   const res = await fetch(GAS_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(Object.assign({token:GAS_TOKEN}, payload))});
@@ -702,9 +889,11 @@ function openDone(id, key, apply){
   $('s6ok').innerHTML = apply
     ? `受付番号：<b>${id}</b><br>ご担当者のメールアドレスに受付メールをお送りしました。書類はこの画面か、メールのリンクからお送りください。`
     : `受付番号：<b>${id}</b><br>担当者から、御社に合わせたご提案をご連絡します。`;
+  if (apply && key) $('s6ok').innerHTML += signedPdfBlob ? '<br>署名済みの申込書（PDF）も受け取りました。控えは受付メールにも添付しています。' : '';
+  $('saveCopy').classList.toggle('hide', !(apply && signedPdfBlob));
   $('uploadArea').classList.toggle('hide', !(apply && key));
   if (apply && key) renderDocs(id, key);
-  show(6);
+  show(8);
 }
 function renderDocs(id, key){
   $('docs').innerHTML = DOC_TYPES.map((d,i)=>`<div class="timerow" style="grid-template-columns:1fr auto">
@@ -732,7 +921,7 @@ function renderDocs(id, key){
     $('s6title').textContent = '書類のご提出';
     $('s6ok').innerHTML = `受付番号：<b>${q.get('id')}</b>`;
     $('uploadArea').classList.remove('hide'); renderDocs(q.get('id'), q.get('key'));
-    show(6); window.__uploadOnly = true;
+    show(8); window.__uploadOnly = true;
   }
 })();
 
