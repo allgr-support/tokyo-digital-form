@@ -189,7 +189,7 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
     </div>
     <div class="row2">
       <div><label class="f">設立（開業）年月</label><input type="text" id="founded" placeholder="2015年4月"></div>
-      <div><label class="f">資本金（万円）<span class="opt">個人は空欄</span></label><input type="number" id="capital" inputmode="numeric" placeholder="1000"></div>
+      <div><label class="f">資本金（万円）<span class="opt">個人は空欄</span></label><input type="number" id="capital" inputmode="numeric" min="0" placeholder="1000"><p class="note small" id="capHint" style="margin:4px 0 0">万円で入れてください（例：300万円なら「300」）</p></div>
     </div>
     <div class="row2">
       <div><label class="f">従業員数（人）<span class="req">必須</span></label><input type="number" id="emp" inputmode="numeric" placeholder="8"></div>
@@ -635,6 +635,20 @@ $('times').addEventListener('input', e=>{ const x = e.target; if (x.value!=='' &
 $('siteSame').onchange = e=> $('siteWrap').classList.toggle('hide', e.target.checked);
 $('pSame').onchange = e=> $('pWrap').classList.toggle('hide', e.target.checked);
 
+// 資本金は万円で入れる（円で入れる間違いを防ぐ。2026-12-07）
+const CAP_NG = 100000;   // 10億円以上＝円で入れた可能性が高いので止める
+const CAP_ASK = 10000;   // 1億円以上＝念のため確認を促す
+function capYen(man){ const o = Math.floor(man/10000), m = man % 10000; return o ? `${o.toLocaleString()}億${m ? m.toLocaleString()+'万' : ''}円` : `${m.toLocaleString()}万円`; }
+function capCheck(){
+  const raw = $('capital').value.trim(), hint = $('capHint'), n = Number(raw);
+  hint.style.color = ''; hint.style.fontWeight = '';
+  if (!raw || !isFinite(n)) { hint.textContent = '万円で入れてください（例：300万円なら「300」）'; return 'ok'; }
+  if (n < 0) { hint.textContent = '0以上の数字で入れてください'; hint.style.color = '#b42318'; hint.style.fontWeight = '700'; return 'ng'; }
+  if (n >= CAP_NG) { hint.textContent = `＝${capYen(n)}になります。円で入れていませんか？ 万円で入れてください（例：300万円なら「300」）`; hint.style.color = '#b42318'; hint.style.fontWeight = '700'; return 'ng'; }
+  if (n >= CAP_ASK) { hint.textContent = `＝${capYen(n)}です。万円の単位で合っているか、ご確認ください`; hint.style.color = '#8a5a00'; hint.style.fontWeight = '700'; return 'ask'; }
+  hint.textContent = `＝${capYen(n)}`; return 'ok';
+}
+$('capital').addEventListener('input', capCheck);
 const REQUIRED = [["name","会社名・屋号"],["kana","フリガナ"],["zip","郵便番号"],["addr","本店の住所"],["tel","電話番号"],["emp","従業員数"],["biz","主な事業内容"],["rep","代表者 氏名"],["repkana","代表者 フリガナ"],["ptel","ご担当者 電話"],["pmail","ご担当者 メール"]];
 $('toDone').onclick = ()=>{
   const miss = [];
@@ -645,6 +659,7 @@ $('toDone').onclick = ()=>{
   req.forEach(([id,l])=>{ if(!$(id).value.trim()){ $(id).classList.add('err'); miss.push(l);} });
   const cn = $('corpno').value.replace(/\D/g,'');
   if (st.entity==="法人" && cn && cn.length!==13){ $('corpno').classList.add('err'); miss.push('法人番号（13桁）'); }
+  if (capCheck() === 'ng'){ $('capital').classList.add('err'); miss.push('資本金（万円で入れてください。例：300万円なら「300」）'); }
   if ($('pmail').value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('pmail').value)){ $('pmail').classList.add('err'); miss.push('メールアドレスの形式'); }
   if (miss.length){
     $('errbox').innerHTML = `<div class="warnbox">次の項目を入力してください：${miss.join('、')}</div>`;
