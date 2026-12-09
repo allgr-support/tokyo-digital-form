@@ -230,12 +230,7 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 
   <div class="card">
     <h3 style="margin:0 0 6px;font-size:16px">ご用意いただく書類（あとでPDFでお送りください）</h3>
-    <ul class="note" style="margin:0;padding-left:20px">
-      <li>履歴事項全部証明書（法人・発行後3か月以内）／開業届の控え（個人）</li>
-      <li>直近1期分の確定申告書一式</li>
-      <li>事業税・住民税の納税証明書</li>
-      <li id="docSmall">（従業員が少ない場合）労働保険の年度更新の控え</li>
-    </ul>
+    <div id="docList"></div>
     <p class="note small" style="margin-top:6px">見積書・仕様書は当社で用意します。</p>
   </div>
 
@@ -303,6 +298,47 @@ pre.out{white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);bor
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbyWzV02Gzm8sYzwTVvbw0_CbgX4RkZqLibGGXw6ww3a_YBIIGyfjgkU1q1vwi45Y0xSmg/exec';
 const GAS_TOKEN = 'tokyo-digital-2026';   // gas/コード.gs の TOKEN と同じ文字列
 const DOC_TYPES = ['履歴事項全部証明書・開業届','確定申告書','事業税の納税証明書','住民税の納税証明書','労働保険の年度更新の控え','その他'];
+// ご用意いただく書類の案内（募集要項 P.19〜20「本申請に必要な書類一覧」と「申請時添付書類例」に合わせた。2026-12-09）
+// [書類名, 説明]。書類アップロード画面の DOC_HINT と受付メール（コード.gs の docGuide）も同じ内容にそろえる
+const DOC_GUIDE = {
+  '法人': [
+    ['履歴事項全部証明書（法務局）', '発行から3か月以内のもの・全ページ。「現在事項全部証明書」は使えません'],
+    ['直近1期分の確定申告書一式（法人税）', '別表一〜十六・貸借対照表・損益計算書・販売費及び一般管理費明細表・株主資本等変動計算書・勘定科目内訳書・法人事業概況説明書（両面）'],
+    ['法人事業税の納税証明書（都税事務所）', '直近のもので、未納がないもの'],
+    ['法人都民税の納税証明書（都税事務所）', '直近のもので、未納がないもの。法人事業税と1枚にまとめて発行してもらっても大丈夫です'],
+  ],
+  '個人事業主': [
+    ['開業届の控え（個人事業の開業・廃業等届出書）', '都内の所在地が分かるもの。開業後に移転した方は「所得税・消費税の納税地の異動又は変更に関する届出書」も'],
+    ['直近1期分の確定申告書（所得税）', '第一表〜第四表（申告時に出したもの）と、青色申告決算書（白色の方は収支内訳書）'],
+    ['個人事業税の納税証明書（都税事務所）', '直近のもの。事業税が非課税の方・令和8年1月1日以降に開業した方は、税務署の「所得税納税証明書（その1）」'],
+    ['住民税の納税証明書（区市町村）', '納税が終わっていることが分かる直近のもの。非課税の方は「住民税非課税証明書」。「課税証明書」は使えません'],
+  ],
+  small: ['労働保険の書類（小規模企業者の確認用）', '直近の「労働保険料等基礎賃金等の報告（事業主控）」か「確定保険料・一般拠出金算定基礎賃金集計表」の写し（事業所ごと）。無い場合は「法人事業概況説明書」「賃金台帳」など、どれも無ければ公社の「小規模企業者に該当することの確認書」'],
+  notes: [
+    '税務署の「納税証明書（その2・所得金額用）」は、事業税・住民税の証明書の代わりになりません',
+    'まだ1回も決算を迎えていない会社・開業から1年たっていない方は、代わりの書類があります。担当者にご相談ください',
+  ],
+};
+const DOC_HINT = [
+  '法人：履歴事項全部証明書（発行3か月以内・現在事項は不可）／個人：開業届の控え',
+  '直近1期分の一式',
+  '法人：法人事業税（都税事務所）／個人：個人事業税（非課税の方は所得税の納税証明書その1）',
+  '法人：法人都民税（都税事務所）／個人：住民税の納税証明書か非課税証明書（課税証明書は不可）',
+  '小規模企業者の方のみ。労働保険料等基礎賃金等の報告（事業主控）など',
+  '',
+];
+function renderDocList(){
+  const box = $('docList'); if (!box) return;
+  const ent = st.entity, emp = Number(($('emp')||{}).value);
+  const small = emp > 0 && emp <= ind().small;
+  const li = d => `<li><b>${d[0]}</b><br><span class="small">${d[1]}</span></li>`;
+  const list = ent ? DOC_GUIDE[ent] : null;
+  let h = list ? `<ul class="note" style="margin:0;padding-left:20px">${list.map(li).join('')}${small ? li(DOC_GUIDE.small) : ''}</ul>`
+    : ['法人','個人事業主'].map(k=>`<p class="note" style="margin:6px 0 2px"><b>${k}の方</b></p><ul class="note" style="margin:0;padding-left:20px">${DOC_GUIDE[k].map(li).join('')}</ul>`).join('');
+  if (!small) h += `<p class="note small" style="margin:6px 0 0">従業員が少ない会社（小規模企業者）は、あわせて ${DOC_GUIDE.small[0]} が要ります。</p>`;
+  h += `<ul class="note small" style="margin:6px 0 0;padding-left:20px">${DOC_GUIDE.notes.map(n=>`<li>${n}</li>`).join('')}</ul>`;
+  box.innerHTML = h;
+}
 
 // ===== データ =====
 const MIN_ISSUES = 6;       // 推奨する選択数
@@ -516,7 +552,8 @@ $('toConsult').onclick = ()=>{ st.mode='consult'; buildOutput(); show(5); };
 
 // ===== STEP4 =====
 function renderApply(){
-  chips($('entity'), ["法人","個人事業主"], v=>{st.entity=v; $('corpNoWrap').classList.toggle('hide', v!=="法人");}, false, v=>st.entity===v);
+  chips($('entity'), ["法人","個人事業主"], v=>{st.entity=v; $('corpNoWrap').classList.toggle('hide', v!=="法人"); renderDocList();}, false, v=>st.entity===v);
+  $('emp').addEventListener('input', renderDocList); renderDocList();
   chips($('gbiz'), ["取得済み","申請中","未取得"], v=>{st.gbiz=v;}, false, v=>st.gbiz===v);
   chips($('goals'), GOALS, v=>{st.goals.has(v)?st.goals.delete(v):st.goals.add(v);}, true, v=>st.goals.has(v));
   if (!$('reqs').children.length) $('reqs').innerHTML = REQS.map((q,i)=>`<label class="chk"><input type="checkbox" id="req${i}"><span>${q}</span></label>`).join('');
@@ -723,7 +760,7 @@ function openDone(id, key, apply){
 }
 function renderDocs(id, key){
   $('docs').innerHTML = DOC_TYPES.map((d,i)=>`<div class="timerow" style="grid-template-columns:1fr auto">
-    <div><b>${d}</b><div class="note small" id="dmsg${i}"></div></div>
+    <div><b>${d}</b>${DOC_HINT[i] ? `<div class="note small">${DOC_HINT[i]}</div>` : ''}<div class="note small" id="dmsg${i}"></div></div>
     <label class="btn ghost" style="padding:10px 14px;font-size:14px">選ぶ<input type="file" accept="application/pdf,image/*" multiple data-i="${i}" style="display:none"></label></div>`).join('');
   document.querySelectorAll('#docs input[type=file]').forEach(inp=>inp.onchange = async ()=>{
     const i = inp.dataset.i, msg = $('dmsg'+i), files = [...inp.files];
